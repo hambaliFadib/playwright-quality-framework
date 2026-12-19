@@ -11,6 +11,7 @@
     "test:e2e": "node --env-file-if-exists=.env scripts/run-e2e.js",
     "test:qualification": "node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test tests/e2e --project=chromium --repeat-each=3 --workers=1 --retries=0",
     "test:browser-smoke": "node ./node_modules/@playwright/test/cli.js test --config=playwright.smoke.config.js",
+    "test:browser-smoke:headed": "node ./node_modules/@playwright/test/cli.js test --config=playwright.smoke.config.js --headed",
     "test:ui": "node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test --ui",
     "test:headed": "node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test --headed --workers=1",
     "test:debug": "node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test --debug",

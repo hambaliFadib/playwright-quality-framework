@@ -43,6 +43,7 @@ test('existing human CLI commands remain callable through package scripts', () =
   assert.equal(scripts.report, 'playwright show-report');
   assert.equal(scripts['test:ui'], 'node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test --ui');
   assert.equal(scripts['test:browser-smoke'], 'node ./node_modules/@playwright/test/cli.js test --config=playwright.smoke.config.js');
+  assert.equal(scripts['test:browser-smoke:headed'], 'node ./node_modules/@playwright/test/cli.js test --config=playwright.smoke.config.js --headed');
 });
 
 test('human Playwright configuration retains its original JSON report location', () => {

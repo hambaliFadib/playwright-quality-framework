@@ -58,6 +58,8 @@ Optional `.env` values are shown in `.env.example`. Do not commit `.env` or stor
 - `npm run policy:check`
 - `npm run secret:check`
 - `npm run test:e2e`
+- `npm run test:browser-smoke` (headless Chromium)
+- `npm run test:browser-smoke:headed` (headed Chromium for local observation; the window appears on the runner host)
 - `npm run test:ui`
 - `npm run test:headed`
 - `npm run test:debug`
