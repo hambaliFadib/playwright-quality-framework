@@ -17,3 +17,9 @@ test('headless Chromium opens a deterministic page and closes cleanly', async ()
 
   expect(browser.isConnected()).toBe(false);
 });
+
+test('fixture gateway provides the Page Objects used by application scenarios', async ({ loginPage, inventoryPage, cartPage }) => {
+  expect(typeof loginPage.open).toBe('function');
+  expect(typeof inventoryPage.sortProductsByPrice).toBe('function');
+  expect(typeof cartPage.removeBackpack).toBe('function');
+});
