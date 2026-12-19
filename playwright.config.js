@@ -7,6 +7,12 @@ if (!hasValidOptInValue(pqpEvidenceOptIn)) {
   console.error('PQF_EVIDENCE_ENABLED must be "true" or "false"; PQP integration remains disabled.');
 }
 
+const TRACE_MODES = new Set(['off', 'retain-on-failure']);
+const traceMode = process.env.PQF_TRACE_MODE || 'off';
+if (!TRACE_MODES.has(traceMode)) {
+  throw new Error('PQF_TRACE_MODE must be "off" or "retain-on-failure".');
+}
+
 const reporters = [
   ['list'],
   ['html', { outputFolder: 'playwright-report', open: 'never' }],
@@ -50,7 +56,7 @@ module.exports = defineConfig({
     actionTimeout: 10_000,
     navigationTimeout: 10_000,
     screenshot: 'only-on-failure',
-    trace: 'on-first-retry',
+    trace: traceMode,
   },
   projects: browserProjects.map(({ name, device }) => ({
     name,

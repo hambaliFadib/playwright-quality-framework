@@ -100,6 +100,7 @@ Consider Dependency-Cruiser, semantic diffing, richer evidence reports, worker a
 
 ## Maintenance & governance
 
+- [PQF v2 foundations](docs/PQF_V2_FOUNDATIONS.md) records the initial modular boundaries, runtime decision gates, evidence safeguards, and ERP pilot prerequisites.
 - [Security reconciliation](docs/SECURITY_RECONCILIATION.md) records the advisory/lockfile distinction and the stronger moderate-severity CI gate.
 - [Solo-developer branch governance](docs/REPOSITORY_GOVERNANCE.md) defines required checks and manual ruleset verification. Documentation is not an active GitHub ruleset.
 - `npm run validate:framework` includes deterministic AI contract, policy-negative, and triage self-tests without an external AI provider.
