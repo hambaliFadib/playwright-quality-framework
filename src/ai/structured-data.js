@@ -1,6 +1,8 @@
+const { requestProviderJson } = require('./provider-http');
+
 async function requestStructuredJson({ prompt, identity }) {
   if (!process.env.AI_API_KEY || !process.env.AI_BASE_URL || !process.env.AI_MODEL) return null;
-  const response = await fetch(process.env.AI_BASE_URL, {
+  const payload = await requestProviderJson(process.env.AI_BASE_URL, {
     method: 'POST',
     headers: {
       authorization: `Bearer ${process.env.AI_API_KEY}`,
@@ -15,8 +17,6 @@ async function requestStructuredJson({ prompt, identity }) {
       temperature: 0,
     }),
   });
-  if (!response.ok) throw new Error(`AI provider failed with ${response.status}`);
-  const payload = await response.json();
   return JSON.parse(payload.choices?.[0]?.message?.content || '{}');
 }
 

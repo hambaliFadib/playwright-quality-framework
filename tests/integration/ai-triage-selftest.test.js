@@ -52,8 +52,11 @@ test('triage selftest never calls a configured AI provider', async () => {
 
     const result = JSON.parse(stdout);
     assert.equal(requests, 0, 'Self-test must not call a configured provider');
-    assert.equal(result.playwrightStatus, 'failed');
-    assert.equal(result.triage.classification, 'INCONCLUSIVE');
+    assert.equal(result.runStatus, 'unknown');
+    assert.equal(result.eligibleFailures.length, 1);
+    assert.equal(result.eligibleFailures[0].testOutcome, 'unexpected');
+    assert.equal(result.eligibleFailures[0].attemptStatus, 'failed');
+    assert.equal(result.eligibleFailures[0].triage.classification, 'INCONCLUSIVE');
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

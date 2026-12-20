@@ -115,7 +115,7 @@ function createHarness(options = {}) {
     playwrightCliPath: '/repo/node_modules/@playwright/test/cli.js',
     repositoryRoot: '/repo',
     systemRoot: 'C:\\Windows',
-    env: { BASE_URL: 'https://example.invalid', [['SAUCEDEMO', 'PASSWORD'].join('_')]: 'not-returned' },
+    env: { BASE_URL: 'https://example.invalid', [['PQF', 'TEST', 'SECRET'].join('_')]: 'not-returned' },
     terminationGraceMs: 1_000,
   });
 
@@ -152,7 +152,7 @@ test('starts the fixed Node Playwright CLI asynchronously with shell disabled', 
   assert.equal(harness.spawnCalls[0].options.cwd, '/repo');
   assert.equal(harness.spawnCalls[0].options.detached, true);
   assert.equal(harness.spawnCalls[0].options.stdio, 'ignore');
-  assert.equal(harness.spawnCalls[0].options.env[['SAUCEDEMO', 'PASSWORD'].join('_')], 'not-returned');
+  assert.equal(harness.spawnCalls[0].options.env[['PQF', 'TEST', 'SECRET'].join('_')], 'not-returned');
   assert.equal(harness.spawnCalls[0].options.env.PQF_EXECUTION_RUN_ID, RUN_IDS[0]);
   assert.match(harness.spawnCalls[0].options.env.PQF_EXECUTION_REPORT_TOKEN, /^[a-f0-9]{64}$/);
 });
@@ -535,7 +535,7 @@ test('public status and result never expose process metadata or environment secr
     status: harness.core.getRunStatus(response.runId),
     result: harness.core.getRunResult(response.runId),
   });
-  for (const forbidden of ['5000', '/repo', ['SAUCEDEMO', 'PASSWORD'].join('_'), 'not-returned', 'stdout', 'stderr']) {
+  for (const forbidden of ['5000', '/repo', ['PQF', 'TEST', 'SECRET'].join('_'), 'not-returned', 'stdout', 'stderr']) {
     assert.equal(publicValues.includes(forbidden), false);
   }
 });

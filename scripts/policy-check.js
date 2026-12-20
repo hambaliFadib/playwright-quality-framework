@@ -51,11 +51,25 @@ execFileSync(process.execPath, ['scripts/run-eslint.js'], {
     console.error('Malformed AI structured data did not use fallback.');
     process.exit(1);
   }
-  const triage = await triageFailure({ testName: 'insufficient', playwrightStatus: 'failed', retry: 0 });
-  if (triage.classification !== 'INCONCLUSIVE') {
-    console.error('Insufficient triage evidence did not return INCONCLUSIVE.');
+  let providerCalls = 0;
+  const triage = await triageFailure({
+    testName: 'passed after retry',
+    runStatus: 'unknown',
+    runStatusSource: 'policy-check',
+    testOutcome: 'flaky',
+    attemptStatus: 'passed',
+    attempts: [{ retry: 0, status: 'failed' }, { retry: 1, status: 'passed' }],
+    failureMessage: 'Earlier attempt failed.',
+    retry: 1,
+    testCounts: { total: 1, expected: 0, unexpected: 0, flaky: 1, skipped: 0 },
+  }, async () => {
+    providerCalls += 1;
+    throw new Error('Provider must not run for a flaky pass.');
+  });
+  if (triage !== null || providerCalls !== 0) {
+    console.error('A flaky test that passed on retry was sent to the triage provider.');
     process.exit(1);
   }
   console.log(`Verified eslint-plugin-playwright rules: ${requiredRules.join(', ')}`);
-  console.log('Verified malformed AI structured-data fallback and insufficient-evidence triage boundary.');
+  console.log('Verified malformed AI structured-data fallback and flaky-pass triage boundary.');
 })();

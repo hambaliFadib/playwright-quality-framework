@@ -34,26 +34,27 @@ In the Inspector connection form choose **STDIO** and configure:
 - Command: `node`
 - Arguments: `scripts/run-mcp-server.js`
 - Working directory: the trusted PQF repository root
-- Environment: only the minimum trusted local variables required by the E2E target
+- Environment: only the minimum trusted local variables required by an E2E target. The empty starter needs none for initialize or `list_tests`.
 
 Connect, then confirm:
 
 - Initialize identifies `playwright-quality-framework`.
 - Tools list contains exactly `list_tests`, `start_run`, `get_run_status`, `get_run_result`, and `cancel_run`.
 - Tool annotations identify read-only tools and the destructive cancellation operation.
-- `list_tests` returns the expected local test catalogue.
+- `list_tests` returns the current local catalogue (empty until AUT scenarios are added).
 
 ### Execution and cancellation scenario
 
-Only continue on a disposable local test environment with a known-safe E2E target.
+This starter has no application E2E target. Run the execution/cancellation steps only after adding a known-safe scenario to a disposable local test environment.
 
-1. Call `start_run` with `{"target":"spec:auth/login.spec.js"}`.
-2. Record the returned `runId`; do not guess or substitute an ID.
-3. Call `get_run_status` with that ID and verify `RUNNING`.
-4. Call `get_run_result` while running and verify `available:false`.
-5. If the run is still active and safe to stop, call `cancel_run` with that ID.
-6. Poll `get_run_status` until `COMPLETED`; cancellation is not complete until process-tree cleanup finishes.
-7. Call `get_run_result` and verify the terminal `CANCELLED` result. Do not interpret cancellation as PASS.
+1. Call `list_tests` and select an exact ID returned by the current catalogue; never assume a demo ID.
+2. Call `start_run` with that returned ID.
+3. Record the returned `runId`; do not guess or substitute an ID.
+4. Call `get_run_status` with that ID and verify `RUNNING`.
+5. Call `get_run_result` while running and verify `available:false`.
+6. If the run is still active and safe to stop, call `cancel_run` with that ID.
+7. Poll `get_run_status` until `COMPLETED`; cancellation is not complete until process-tree cleanup finishes.
+8. Call `get_run_result` and verify the terminal `CANCELLED` result. Do not interpret cancellation as PASS.
 
 If the E2E target finishes naturally before step 5, verify its actual terminal result instead. Do not restart a run merely to force a cancellation scenario unless the disposable test environment is reset.
 
@@ -70,7 +71,7 @@ If the E2E target finishes naturally before step 5, verify its actual terminal r
 - Interactive STDIO connection and initialize succeed.
 - Exactly five tools are discoverable with correct annotations.
 - `list_tests` returns schema-valid structured catalogue data.
-- A disposable E2E run produces a real run ID and truthful lifecycle/result.
+- If an approved AUT scenario exists, a disposable E2E run produces a real run ID and truthful lifecycle/result; otherwise verify empty-catalogue behavior without starting a run.
 - Cancellation, if exercised, reaches COMPLETED only after process-tree cleanup.
 - No secret, absolute path, PID, raw evidence, stdout, or stderr leaks to MCP tool responses.
 - Existing framework, Chromium, Windows lifecycle, Windows CLI, and dependency-audit jobs remain green.

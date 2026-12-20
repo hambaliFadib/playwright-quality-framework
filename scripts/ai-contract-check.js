@@ -39,21 +39,28 @@ async function main() {
 
   const failedEvidence = {
     testName: 'keeps failed status',
-    playwrightStatus: 'failed',
+    runStatus: 'unknown',
+    runStatusSource: 'synthetic-contract-check',
+    testOutcome: 'unexpected',
+    attemptStatus: 'failed',
+    attempts: [{ retry: 0, status: 'failed' }],
     failureMessage: 'Expected visible heading',
     stack: 'Error: expect(locator).toBeVisible() failed',
     retry: 0,
+    testCounts: { total: 1, expected: 0, unexpected: 1, flaky: 0, skipped: 0 },
   };
   const advisory = await triageFailure(failedEvidence, async () => ({
     classification: 'AUTOMATION_DEFECT',
     confidence: 0.77,
     reason: 'Selector contract did not match rendered page.',
   }));
-  assert.strictEqual(failedEvidence.playwrightStatus, 'failed');
+  assert.strictEqual(failedEvidence.testOutcome, 'unexpected');
+  assert.strictEqual(failedEvidence.attemptStatus, 'failed');
   assert.strictEqual(advisory.classification, 'AUTOMATION_DEFECT');
 
   const fenced = await triageFailure(failedEvidence, async () => '```json\n{"classification":"FLAKY","confidence":0.61,"reason":"Failure passed after retry evidence."}\n```');
-  assert.strictEqual(failedEvidence.playwrightStatus, 'failed');
+  assert.strictEqual(failedEvidence.testOutcome, 'unexpected');
+  assert.strictEqual(failedEvidence.attemptStatus, 'failed');
   assert.strictEqual(fenced.classification, 'FLAKY');
 
   let retryCount = 0;
@@ -73,7 +80,8 @@ async function main() {
     };
   });
   assert.strictEqual(retryCount, 2);
-  assert.strictEqual(failedEvidence.playwrightStatus, 'failed');
+  assert.strictEqual(failedEvidence.testOutcome, 'unexpected');
+  assert.strictEqual(failedEvidence.attemptStatus, 'failed');
   assert.strictEqual(retryAdvisory.classification, 'PRODUCT_BUG');
 
   const invalidFinal = await triageFailure(failedEvidence, async () => ({
@@ -81,21 +89,24 @@ async function main() {
     confidence: 0.9,
     reason: 'Still invalid.',
   }));
-  assert.strictEqual(failedEvidence.playwrightStatus, 'failed');
+  assert.strictEqual(failedEvidence.testOutcome, 'unexpected');
+  assert.strictEqual(failedEvidence.attemptStatus, 'failed');
   assert.deepStrictEqual(invalidFinal, {
     classification: 'INCONCLUSIVE',
     confidence: 0.1,
     reason: 'AI triage output was unavailable or invalid.',
   });
 
-  const insufficient = { testName: 'missing message', playwrightStatus: 'failed', retry: 0 };
+  const insufficient = { ...failedEvidence, testName: 'missing message' };
+  delete insufficient.failureMessage;
   const insufficientTriage = await triageFailure(insufficient, async () => ({
     classification: 'PRODUCT_BUG',
     confidence: 0.9,
     reason: 'Should not be used.',
   }));
-  assert.strictEqual(insufficient.playwrightStatus, 'failed');
-  assert.strictEqual(insufficientTriage.classification, 'INCONCLUSIVE');
+  assert.strictEqual(insufficient.testOutcome, 'unexpected');
+  assert.strictEqual(insufficient.attemptStatus, 'failed');
+  assert.strictEqual(insufficientTriage, null);
 
   const previousApiKey = process.env.AI_API_KEY;
   const previousBaseUrl = process.env.AI_BASE_URL;
@@ -104,7 +115,8 @@ async function main() {
   delete process.env.AI_BASE_URL;
   delete process.env.AI_MODEL;
   const unavailable = await triageFailure(failedEvidence);
-  assert.strictEqual(failedEvidence.playwrightStatus, 'failed');
+  assert.strictEqual(failedEvidence.testOutcome, 'unexpected');
+  assert.strictEqual(failedEvidence.attemptStatus, 'failed');
   assert.strictEqual(unavailable.classification, 'INCONCLUSIVE');
   process.env.AI_API_KEY = previousApiKey;
   process.env.AI_BASE_URL = previousBaseUrl;
@@ -136,20 +148,22 @@ async function main() {
       }],
     }],
   };
-  const extracted = evidenceFromReport(nestedReport);
-  assert.deepStrictEqual(extracted, {
-    testName: 'should preserve real Playwright failure',
-    playwrightStatus: 'failed',
-    failureMessage: 'Expected red text',
-    stack: 'Error: stack text',
-    retry: 1,
-  });
+  const extractedReport = evidenceFromReport(nestedReport);
+  const extracted = extractedReport.eligibleFailures[0];
+  assert.strictEqual(extractedReport.runStatus, 'unknown');
+  assert.strictEqual(extracted.testOutcome, 'unexpected');
+  assert.strictEqual(extracted.attemptStatus, 'failed');
+  assert.strictEqual(extracted.testName, 'should preserve real Playwright failure');
+  assert.strictEqual(extracted.failureMessage, 'Expected red text');
+  assert.strictEqual(extracted.stack, 'Error: stack text');
+  assert.strictEqual(extracted.retry, 1);
 
   const errorsFallbackReport = {
     suites: [{
       specs: [{
         title: 'should use errors fallback',
         tests: [{
+          status: 'unexpected',
           results: [{
             status: 'failed',
             retry: 0,
@@ -159,17 +173,20 @@ async function main() {
       }],
     }],
   };
-  const fallbackExtracted = evidenceFromReport(errorsFallbackReport);
-  assert.strictEqual(fallbackExtracted.playwrightStatus, 'failed');
+  const fallbackExtracted = evidenceFromReport(errorsFallbackReport).eligibleFailures[0];
+  assert.strictEqual(fallbackExtracted.testOutcome, 'unexpected');
+  assert.strictEqual(fallbackExtracted.attemptStatus, 'failed');
   assert.strictEqual(fallbackExtracted.failureMessage, 'Fallback message');
   assert.strictEqual(fallbackExtracted.stack, 'Fallback message');
 
-  const noFailure = evidenceFromReport({ suites: [{ specs: [{ title: 'passes', tests: [{ results: [{ status: 'passed' }] }] }] }] });
-  assert.deepStrictEqual(noFailure, { testName: 'unknown', playwrightStatus: 'unknown', retry: 0 });
+  const noFailure = evidenceFromReport({ suites: [] });
+  assert.strictEqual(noFailure.runStatus, 'unknown');
+  assert.deepStrictEqual(noFailure.testCounts, { total: 0, expected: 0, unexpected: 0, flaky: 0, skipped: 0 });
+  assert.deepStrictEqual(noFailure.eligibleFailures, []);
 
   console.log('AI data contract: valid provider accepted, invalid provider rejected, unavailable provider used supplied fallback.');
-  console.log('AI triage contract: exact JSON accepted, fenced JSON accepted, invalid output retried once, final invalid output becomes INCONCLUSIVE, Playwright status unchanged.');
-  console.log('Playwright report extraction contract: nested failed result found, ANSI stripped, retry preserved, no failure remains insufficient.');
+  console.log('AI triage contract: exact JSON accepted, fenced JSON accepted, invalid output retried once, final invalid output becomes INCONCLUSIVE, deterministic statuses unchanged.');
+  console.log('Playwright report extraction contract: nested test outcome and final attempt are separated, ANSI stripped, retry preserved, and run status stays unknown when absent.');
 }
 
 main().catch(error => {

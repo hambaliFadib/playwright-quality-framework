@@ -51,20 +51,10 @@ function resolveAtRoot(target, rootPath) {
   return _resolveTestTargetAtRoot(target, rootPath, trustedRootFor(rootPath));
 }
 
-test('repository catalogue discovers only the four tracked E2E specs with stable POSIX IDs', async () => {
+test('fresh framework catalogue contains no application-specific E2E scenarios', async () => {
   const catalog = await listTests();
-  assert.deepEqual(catalog.tests.map(item => item.id), [
-    'spec:auth/login.spec.js',
-    'spec:cart/add-to-cart.spec.js',
-    'spec:cart/remove-from-cart.spec.js',
-    'spec:inventory/inventory.spec.js',
-  ]);
-  assert.deepEqual(catalog.tests.map(item => item.relativePath), [
-    'auth/login.spec.js',
-    'cart/add-to-cart.spec.js',
-    'cart/remove-from-cart.spec.js',
-    'inventory/inventory.spec.js',
-  ]);
+  assert.deepEqual(catalog, { tests: [] });
+  await expectCatalogError(resolveTestTarget('spec:auth/login.spec.js'), 'TEST_NOT_FOUND');
 });
 
 test('catalogue recursively discovers only .spec.js and .test.js files in deterministic order', async t => {
@@ -207,12 +197,7 @@ test('unsafe targets return INVALID_TARGET before filesystem discovery', async (
 });
 
 test('public resolveTestTarget uses the fixed repository catalogue', async () => {
-  const result = await resolveTestTarget('spec:auth/login.spec.js');
-  assert.equal(result.target, 'spec:auth/login.spec.js');
-  assert.deepEqual(result.tests, [
-    { id: 'spec:auth/login.spec.js', relativePath: 'auth/login.spec.js' },
-  ]);
-  await expectCatalogError(resolveTestTarget('spec:auth/not-present.spec.js'), 'TEST_NOT_FOUND');
+  await expectCatalogError(resolveTestTarget('spec:auth/login.spec.js'), 'TEST_NOT_FOUND');
 });
 
 test('listTests rejects caller-supplied root or unexpected options', async () => {

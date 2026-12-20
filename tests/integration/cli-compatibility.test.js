@@ -39,11 +39,13 @@ function reporterOutput(runId) {
 
 test('existing human CLI commands remain callable through package scripts', () => {
   const scripts = require('../../package.json').scripts;
+  assert.equal(scripts.help, 'node scripts/help.js');
+  assert.equal(scripts['doctor:setup'], 'node --env-file-if-exists=.env scripts/setup-doctor.js');
   assert.equal(scripts['test:e2e'], 'node --env-file-if-exists=.env scripts/run-e2e.js');
   assert.equal(scripts.report, 'playwright show-report');
   assert.equal(scripts['test:ui'], 'node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test --ui');
-  assert.equal(scripts['test:browser-smoke'], 'node ./node_modules/@playwright/test/cli.js test --config=playwright.smoke.config.js');
-  assert.equal(scripts['test:browser-smoke:headed'], 'node ./node_modules/@playwright/test/cli.js test --config=playwright.smoke.config.js --headed');
+  assert.equal(scripts['test:browser-smoke'], 'node scripts/run-browser-smoke.js headless');
+  assert.equal(scripts['test:browser-smoke:headed'], 'node scripts/run-browser-smoke.js headed');
 });
 
 test('human Playwright configuration retains its original JSON report location', () => {

@@ -11,6 +11,8 @@
 
 This record captures the observed Windows Codex consumer qualification for the PQF MCP server. It records functional evidence; it is not a blanket production-readiness or security certification.
 
+**Historical baseline note:** the catalogue entries and run results below describe the recorded source commit only. The current empty starter intentionally contains no product-specific E2E scenarios; do not treat this historical result as current AUT coverage.
+
 ## 1. Scope and MCP tools
 
 The consumer connected to `pqf_local` and discovered all five tools:

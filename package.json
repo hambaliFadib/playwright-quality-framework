@@ -1,22 +1,24 @@
 {
-  "name": "policy-driven-playwright-ai-template",
+  "name": "playwright-quality-framework",
   "version": "1.0.0",
-  "description": "Policy-driven Playwright automation template with bounded AI support.",
+  "description": "Modular Playwright automation framework with deterministic verdicts and optional advisory AI.",
   "scripts": {
+    "help": "node scripts/help.js",
     "lint": "node scripts/run-eslint.js",
     "policy:check": "node scripts/policy-check.js",
     "contract:ai": "node scripts/ai-contract-check.js",
     "secret:check": "node scripts/secret-check.js",
     "record": "playwright codegen",
     "test:e2e": "node --env-file-if-exists=.env scripts/run-e2e.js",
-    "test:qualification": "node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test tests/e2e --project=chromium --repeat-each=3 --workers=1 --retries=0",
-    "test:browser-smoke": "node ./node_modules/@playwright/test/cli.js test --config=playwright.smoke.config.js",
-    "test:browser-smoke:headed": "node ./node_modules/@playwright/test/cli.js test --config=playwright.smoke.config.js --headed",
+    "test:browser-smoke": "node scripts/run-browser-smoke.js headless",
+    "test:browser-smoke:headed": "node scripts/run-browser-smoke.js headed",
     "test:ui": "node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test --ui",
     "test:headed": "node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test --headed --workers=1",
     "test:debug": "node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test --debug",
     "report": "playwright show-report",
     "triage": "node --env-file-if-exists=.env.ai scripts/ai-triage.js",
+    "doctor:setup": "node --env-file-if-exists=.env scripts/setup-doctor.js",
+    "doctor:selector": "node --env-file-if-exists=.env.ai scripts/selector-doctor.js",
     "policy:selftest": "node scripts/policy-selftest.js",
     "triage:selftest": "node --env-file-if-exists=.env.ai scripts/ai-triage.js --selftest",
     "integration:selftest": "node --test tests/integration/*.test.js",
@@ -46,11 +48,12 @@
     "node": ">=22.13.0 <23"
   },
   "overrides": {
+    "cross-spawn": "7.1.2",
     "eslint": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.11"
     },
     "@eslint/config-array": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.11"
     }
   }
 }

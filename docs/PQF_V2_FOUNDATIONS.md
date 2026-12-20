@@ -1,6 +1,6 @@
 # PQF v2 — Fundamental Architecture Rules
 
-**Status:** Initial implementation baseline for `quality-revamp-v.1.x.x`
+**Status:** Initial implementation baseline for `quality-revamp-v.1.0.1`
 **Decision scope:** foundational constraints and sequencing; not approval to migrate every runtime or enable automatic healing.
 
 This document translates the PQF v2 direction into rules that can be enforced incrementally. The current repository remains JavaScript/CommonJS + Playwright. Future polyglot components are allowed, but are not introduced without a measured need and a separately reviewed contract.
@@ -50,17 +50,18 @@ Use the narrowest test layer that proves the requirement:
 
 The first candidate pilot is UPA **Save + reopen/readback**, paired with one documented Save rejection. The pilot is blocked until the ERP target, role/company scope, approved expected values, isolated test data, and safe cleanup approach are confirmed. Do not create a speculative ERP spec or connect to a tenant using guessed configuration. The same approved oracle must be used in headed and headless modes.
 
-## 6. AI observation and healing boundary
+## 6. AI observation and selector diagnosis boundary
 
 Roll out in this order:
 
 1. Capture bounded, allowlisted run and step evidence without changing execution.
 2. Add post-run triage that references the original Playwright result and remains advisory.
-3. Evaluate runtime observation against deterministic checkpoints and quantify false alerts.
-4. Allow AI to produce a repair **proposal** with evidence and a diff; require policy checks and human approval.
-5. Execute an approved proposal as a separate run. Preserve the initial failure and never auto-replay a non-idempotent ERP action.
+3. Allow the standalone Selector Doctor to consume explicit, sanitized failure facts and observed candidates; it must not inspect or navigate the browser/DOM.
+4. Evaluate runtime observation against deterministic checkpoints and quantify false alerts before expanding automation.
+5. Allow AI to produce a repair **proposal** with evidence and a diff; require policy checks and human approval.
+6. Execute an approved proposal as a separate run. Preserve the initial failure and never auto-replay a non-idempotent ERP action.
 
-No runtime observer or healing service is introduced by this foundation increment.
+The current Selector Doctor is a report adapter plus explicit-input CLI, not a runtime observer or healing service. Its versioned adapter handles nested Playwright suites/projects, caps suite depth at 256, and retains individual retry attempts as the suite grows. Report normalization is local-only; diagnosis is opt-in for one failure and returns a proposal only when it exactly matches a supplied candidate and differs from the original selector. For report-derived evidence, detailed failure text and identity remain local; the provider receives a generic summary. It never edits source, reruns a test, or changes the Playwright result.
 
 ## 7. Maintenance and quality gates
 
@@ -73,7 +74,8 @@ No runtime observer or healing service is introduced by this foundation incremen
 
 ## 8. Incremental delivery
 
-- **Foundation (this increment):** preserve the existing deterministic core, document boundaries, and make failure trace capture explicitly opt-in and compatible with zero-retry execution.
+- **Foundation (previous increment):** preserve the existing deterministic core, document boundaries, and make failure trace capture explicitly opt-in and compatible with zero-retry execution.
+- **Selector Doctor (current increment):** normalize bounded Playwright JSON reports into versioned failure evidence, then validate an advisory proposal for an individually selected failure; keep the flow offline-safe when no AI provider is configured.
 - **ERP pilot:** after prerequisites in Section 5 are supplied, automate one success/readback case and one documented rejection, then compare headed and headless results.
 - **Observer:** introduce only after the pilot has trustworthy checkpoints and an evidence/privacy contract.
 - **Polyglot evaluation:** benchmark one isolated job component against the current baseline before adopting another runtime.
