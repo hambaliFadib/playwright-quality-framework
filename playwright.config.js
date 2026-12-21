@@ -43,10 +43,11 @@ if (requestedBrowsers.has('all') || requestedBrowsers.has('webkit')) {
 
 module.exports = defineConfig({
   testDir: './tests/e2e',
-  timeout: 30_000,
+  timeout: process.env.BASE_URL ? 180_000 : 30_000,
   expect: { timeout: 5_000 },
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  workers: process.env.BASE_URL ? 1 : undefined,
   fullyParallel: false,
   reporter: reporters,
   use: {
@@ -55,7 +56,7 @@ module.exports = defineConfig({
     baseURL: process.env.BASE_URL || undefined,
     actionTimeout: 10_000,
     navigationTimeout: 10_000,
-    screenshot: 'only-on-failure',
+    screenshot: process.env.BASE_URL ? 'off' : 'only-on-failure',
     trace: traceMode,
   },
   projects: browserProjects.map(({ name, device }) => ({

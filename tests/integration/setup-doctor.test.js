@@ -30,14 +30,14 @@ test('setup doctor help explains its read-only checks and remediation commands',
   assert.match(result.stdout, /npm run help/);
 });
 
-test('empty starter does not require BASE_URL and does not print its value', () => {
+test('configured HMX scenarios warn about missing BASE_URL without printing its value', () => {
   const env = { ...process.env };
   delete env.BASE_URL;
   const result = runSetupDoctor([], env);
 
   assert.equal(result.error, undefined);
-  assert.match(result.stdout, /E2E scenario suite: empty/);
-  assert.match(result.stdout, /BASE_URL is optional while the E2E suite is empty/);
+  assert.match(result.stdout, /E2E scenario suite: application scenarios are present/);
+  assert.match(result.stdout, /BASE_URL is not set; relative AUT routes may need it in \.env/);
   assert.doesNotMatch(result.stdout, /BASE_URL=.*https?:/);
   assert.equal(result.stderr, '');
 });

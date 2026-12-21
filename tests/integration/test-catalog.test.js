@@ -51,9 +51,14 @@ function resolveAtRoot(target, rootPath) {
   return _resolveTestTargetAtRoot(target, rootPath, trustedRootFor(rootPath));
 }
 
-test('fresh framework catalogue contains no application-specific E2E scenarios', async () => {
+test('HMX session and Product scenarios are exposed through the framework catalogue', async () => {
   const catalog = await listTests();
-  assert.deepEqual(catalog, { tests: [] });
+  assert.deepEqual(catalog, {
+    tests: [
+      { id: 'spec:auth/session.spec.js', relativePath: 'auth/session.spec.js' },
+      { id: 'spec:master-data/product.spec.js', relativePath: 'master-data/product.spec.js' },
+    ],
+  });
   await expectCatalogError(resolveTestTarget('spec:auth/login.spec.js'), 'TEST_NOT_FOUND');
 });
 

@@ -26,7 +26,12 @@ test('MCP stdio server performs handshake, advertises five tools, and routes val
     assert.deepEqual(names, ['cancel_run', 'get_run_result', 'get_run_status', 'list_tests', 'start_run']);
 
     const catalogue = await client.callTool({ name: 'list_tests', arguments: {} });
-    assert.deepEqual(catalogue.structuredContent, { tests: [] });
+    assert.deepEqual(catalogue.structuredContent, {
+      tests: [
+        { id: 'spec:auth/session.spec.js', relativePath: 'auth/session.spec.js' },
+        { id: 'spec:master-data/product.spec.js', relativePath: 'master-data/product.spec.js' },
+      ],
+    });
 
     const unknown = await client.callTool({
       name: 'get_run_status',

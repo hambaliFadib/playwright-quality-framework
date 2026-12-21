@@ -67,6 +67,10 @@ Optional `.env` values are shown in `.env.example`. Do not commit `.env` or stor
 
 `BASE_URL` is optional for the empty starter. Set it to the approved application under test before adding or running application E2E specs.
 
+`DATABASE` is optional environment configuration for scenarios that select a database. Set it to the exact entry for that environment. The Page Object does not choose a fallback database.
+
+For HMX STG scenarios that need an authenticated precondition, set `HMX_USERNAME` and `HMX_PASSWORD` in the untracked local `.env` (or approved secret storage). The worker-scoped auth setup handles both observed starts: an application login page with a `Database Management` entry, or a corporate login/MFA flow after the previous session is missing or expired. Both paths select the exact configured `DATABASE` before completing any remaining application login. A headed local run lets a human complete MFA; configured AUT runs allow up to 180 seconds for this interactive setup. After authentication, Playwright saves cookies, local storage, and IndexedDB state under the ignored `.auth/` directory. Each scenario gets a fresh browser context restored from that state and must reach the existing `Switch App` app-shell marker. The marker is not a dashboard/business assertion. With `BASE_URL` configured, E2E runs use one worker so the suite reuses one interactive auth setup instead of prompting once per parallel worker. Do not use this authenticated fixture when login itself is the behavior under test. Trace and screenshot capture are disabled for configured AUT runs to avoid persisting credentials or MFA content. Never commit or share `.auth/` state files because they contain session credentials.
+
 ## Commands
 
 - `npm run help` (complete command index; new package scripts appear automatically)
